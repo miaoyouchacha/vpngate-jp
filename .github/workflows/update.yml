@@ -1,0 +1,36 @@
+name: Update VPN Gate JP subscription
+
+# 每小时跑一次，生成只含日本家宽节点的 Mihomo 订阅。
+# 上游脚本：erick-hj010/vpngate-auto-sub v0.5.0 的 scripts/build_clash.py（未改动）
+# 生成逻辑：拉 https://www.vpngate.net/api/iphone/ 清单 -> 只取 JP
+# -> TCP-only -> ip-api 验 hosting/proxy -> 每国最多 8 个节点
+# 脚本自带熔断：拉不到清单或有效节点为 0 时非零退出、不覆盖旧文件。
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build JP subscription
+        run: python3 scripts/build_clash.py --country JP --tcp-only --out docs/vpngate-jp.yaml
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/vpngate-jp.yaml
+          git diff --cached --quiet || git commit -m "chore: update JP subscription [skip ci]"
+          git push
