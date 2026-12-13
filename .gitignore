@@ -1,0 +1,7 @@
+scripts/ip_check_cache.json
+*.tmp.*
+__pycache__/
+# 本地合并的敏感文件：千万别提交
+airport-url.txt
+merged.yaml
+airport.yaml
