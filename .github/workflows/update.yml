@@ -25,7 +25,7 @@ jobs:
           python-version: "3.12"
 
       - name: Build JP subscription
-        run: python3 scripts/build_clash.py --country JP --tcp-only --out docs/vpngate-jp.yaml
+        run: python3 scripts/build_clash.py --country JP --tcp-only --top-n 16 --out docs/vpngate-jp.yaml
 
       - name: Commit if changed
         run: |
